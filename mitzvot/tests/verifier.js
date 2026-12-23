@@ -18,6 +18,17 @@ for (const Y of [2026, 2027, 2028, 2029])
       if (tot.A !== 248 || tot.L !== 365) { if (++bad < 5) console.log("Écart", Y, JSON.stringify(o), x.dt.toISOString().slice(0, 10), tot); }
     }
   }
+// Pourim : le 14 Adar hors des villes à murailles, le 15 à Jérusalem, et Pourim « triple » quand le 15 est un Chabbat
+const purim = (iso, walled) => { const o = { israel: true, walled, profile: "h", minhag: "s" };
+  const x = ctx.buildYear(+iso.slice(0, 4), o).find(d => d.dt.toISOString().startsWith(iso));
+  return ctx.buckets(x, o).spec.map(i => i.id).filter(id => /MEGILLA|MISHLOACH|MATANOT|SEUDA|AL_HANISSIM/.test(id)).sort().join(","); };
+const ALLP = "R_AL_HANISSIM,R_MATANOT,R_MEGILLA,R_MISHLOACH,R_SEUDA";
+const PCASES = [
+  ["2026-03-03", false, ALLP], ["2026-03-04", false, ""], ["2026-03-03", true, ""], ["2026-03-04", true, ALLP],   // 14 et 15 Adar 5786, en semaine
+  ["2025-03-14", false, ALLP], ["2025-03-15", false, ""],                                                           // 15 Adar 5785 un Chabbat : rien hors Jérusalem
+  ["2025-03-14", true, "R_MATANOT,R_MEGILLA"], ["2025-03-15", true, "R_AL_HANISSIM"], ["2025-03-16", true, "R_MISHLOACH,R_SEUDA"],   // Pourim « triple »
+];
+for (const [d, w, want] of PCASES) { const got = purim(d, w); if (got !== want) { bad++; console.log("Pourim", d, w ? "Jérusalem" : "ailleurs", "attendu", want || "rien", "obtenu", got || "rien"); } }
 const files = new Set(fs.readdirSync(path.join(dir, "textes")));
 // chaque mitsva a son fichier de références, présent sur le disque, avec la bonne empreinte
 const crypto = require("crypto");
