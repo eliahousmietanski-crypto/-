@@ -1,0 +1,7 @@
+Frank Ruhl Libre — Copyright The Frank Ruhl Libre Project Authors.
+Assistant — Copyright The Assistant Project Authors.
+Ces polices sont distribuées sous la licence SIL Open Font License, version 1.1 : https://openfontlicense.org
+
+Stam Ashkenaz CLM — Copyright 2007-2010 Yoram Gnat (projet Culmus). Écriture du Séfer Torah (ktav Beit Yosef).
+Distribuée sous la licence GNU General Public License version 2 : https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+Source : https://culmus.sourceforge.io/fancy/

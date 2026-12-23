@@ -7,6 +7,9 @@
 <script>/* Polices chargées sans bloquer le premier affichage (les polices système s’affichent en attendant) */
 (function () { var l = document.getElementById("fontsCss"); if (!l) return; var on = function () { l.media = "all"; }; if (l.sheet) on(); else l.addEventListener("load", on); })();</script>
 <style>
+/* Hébreu en écriture du Séfer Torah (ktav Beit Yosef) : Stam Ashkenaz CLM, Culmus, licence GPL.
+   La plage Unicode la limite aux lettres hébraïques ; le français garde Frank Ruhl Libre. */
+@font-face { font-family: "Stam Ashkenaz CLM"; src: url("polices/StamAshkenazCLM.woff2") format("woff2"); unicode-range: U+0590-05FF, U+FB1D-FB4F; font-display: swap; }
 /* Layout : une barre d’application, une vue à la fois (Jour, Calendrier, Mitsvot, fiche d’une mitsva, Réglages).
    Téléphone : trois sections dans la barre du bas, à portée du pouce. Grand écran : calendrier à gauche, jour à droite. */
 :root {
@@ -20,7 +23,7 @@
   --tekhelet-ink: #ffffff;
   --ase: #1d4ea6; --lo: #9a2847; --rab: #7a5905;
   --ase-soft: #e4ecfb; --lo-soft: #f8e5eb; --rab-soft: #f6eed8;
-  --display: "Frank Ruhl Libre", "Times New Roman", serif;
+  --display: "Stam Ashkenaz CLM", "Frank Ruhl Libre", "Times New Roman", serif;   /* hébreu : écriture du Séfer Torah */
   --body: "Assistant", "Segoe UI", system-ui, sans-serif;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
   --r-sm: 6px; --r-md: 10px; --r-lg: 14px;
@@ -1552,6 +1555,8 @@ const TX = {
   file(series, id) { const c = TX_META.chunk[id]; return c == null ? null : TX_META.files[series + String(c).padStart(2, "0")] || null; },
   load(series, id) {
     const f = this.file(series, id); if (!f) return Promise.resolve(null);
+    // Version en un seul fichier (à ouvrir sans serveur) : les textes sont déjà dans la page
+    if (typeof window !== "undefined" && window.LOUAH_TEXTES) { const d = window.LOUAH_TEXTES[f]; return Promise.resolve(d ? d[id] || null : null); }
     let p = this.cache.get(f);
     if (!p) {
       p = fetch(this.base + f).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });

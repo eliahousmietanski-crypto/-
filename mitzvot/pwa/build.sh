@@ -24,7 +24,7 @@ mkdir -p "$OUT"
 } > "$OUT/index.html"
 cp manifest.webmanifest icon-180.png icon-192.png icon-512.png "$OUT/"
 # Textes chargés à la demande
-rm -rf "$OUT/textes" && cp -r ../textes "$OUT/textes"
+rm -rf "$OUT/textes" "$OUT/polices" && cp -r ../textes "$OUT/textes" && cp -r ../polices "$OUT/polices"
 # Service worker : numéros de version tirés du contenu, et liste des fichiers de textes
 VERSION=$(cat "$OUT/index.html" manifest.webmanifest | sha256sum | cut -c1-12)
 TX_FILES=$(cd ../textes && ls *.json | sed 's/.*/"&"/' | paste -sd, -)

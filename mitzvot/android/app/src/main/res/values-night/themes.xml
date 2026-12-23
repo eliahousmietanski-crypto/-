@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thème sombre : la page passe en sombre avec le téléphone -->
+    <style name="Louah" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/barre</item>
+        <item name="android:navigationBarColor">@color/barre</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#8fb1f4</item>
+    </style>
+    <color name="fond">#0d1120</color>
+    <color name="barre">#151a2c</color>
+</resources>

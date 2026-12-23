@@ -1,0 +1,34 @@
+name: Louah HaMitsvot (application Android et fichier hors connexion)
+
+on:
+  push:
+    branches: [ "ccr-59d84ff1-ltjyl2" ]
+    paths: [ "mitzvot/**", ".github/workflows/louah-apps.yml" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier le calcul (613 mitsvot, et comparaison avec Hebcal)
+        working-directory: mitzvot/tests
+        run: npm ci --no-audit --no-fund && npm test
+      - name: Construire la page hors connexion et le fichier unique
+        run: python3 mitzvot/outils/construire_hors_ligne.py mitzvot/dist && cp -r mitzvot/dist/www mitzvot/android/app/src/main/assets/
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # Le SDK Android est déjà installé sur les machines GitHub (ANDROID_HOME).
+      - name: Construire l'application Android
+        run: ./gradlew -p mitzvot/android assembleRelease && cp mitzvot/android/app/build/outputs/apk/release/app-release.apk mitzvot/dist/Louah-HaMitsvot.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: louah-hamitsvot
+          path: |
+            mitzvot/dist/Louah-HaMitsvot.apk
+            mitzvot/dist/Louah-HaMitsvot.html

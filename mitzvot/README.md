@@ -18,3 +18,16 @@ Calendrier des 613 mitsvot (Rambam) et des mitsvot de nos Sages pour chaque jour
 4. Ouvrir l'adresse affichée sur le téléphone, puis « Ajouter à l'écran d'accueil ».
 
 Textes hébreux : Sefaria (Wikisource, domaine public / CC-BY-SA). L'application ne remplace pas l'avis d'un rav.
+
+## Versions hors connexion
+
+`python3 mitzvot/outils/construire_hors_ligne.py` produit, dans `mitzvot/dist/` :
+
+- `Louah-HaMitsvot.html` : un seul fichier (textes et polices compris) qui s'ouvre dans n'importe quel navigateur, sur ordinateur ou téléphone, sans connexion. Il peut s'envoyer par mail.
+- `www/` : la page complète, copiée dans `android/app/src/main/assets/www` pour l'application Android.
+
+Application Android (`mitzvot/android`) : `./gradlew -p mitzvot/android assembleRelease`. Elle lit tout dans l'APK, sans connexion. La clé de signature `louah.keystore` est rangée dans le dépôt pour que chaque version s'installe sur la précédente sans perdre les mitsvot cochées.
+
+Le workflow « Louah HaMitsvot (application Android et fichier hors connexion) » vérifie le calcul, puis fournit l'APK et le fichier unique dans l'onglet Actions (artefact `louah-hamitsvot`).
+
+Polices : l'hébreu est écrit en Stam Ashkenaz CLM (écriture du Séfer Torah, projet Culmus, GPL) ; voir `polices/OFL.txt`.

@@ -5,7 +5,7 @@ const SHELL = "louah-app-__VERSION__";   // page, manifeste, icônes : changent 
 // un texte inchangé n’est jamais retéléchargé, et une page ne peut pas lire les textes d’une autre version.
 const TEXTS = "louah-textes";
 const FONTS = "louah-polices-1";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png"];
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./polices/StamAshkenazCLM.woff2"];
 const TEXT_FILES = __TX_FILES__;
 const FONT_CSS = "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap";
 
