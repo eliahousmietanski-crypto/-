@@ -3,6 +3,11 @@ package org.louah.hamitsvot;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.Manifest;
+import android.os.Build;
+import android.webkit.GeolocationPermissions;
+import android.webkit.WebChromeClient;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebResourceRequest;
@@ -22,6 +27,9 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/www/index.html";
     private WebView web;
+    private static final int REQ_POS = 1;
+    private String posOrigin;
+    private GeolocationPermissions.Callback posCallback;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -35,6 +43,20 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(100);                    // la page gère elle-même ses tailles de texte
+        s.setGeolocationEnabled(true);         // « Utiliser ma position » dans les réglages
+
+        // Position : demandée seulement quand la personne touche « Utiliser ma position »
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    posOrigin = origin; posCallback = callback;
+                    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_POS);
+                }
+            }
+        });
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .setDomain(HOST)
@@ -59,6 +81,16 @@ public class MainActivity extends Activity {
         });
 
         if (saved == null || web.restoreState(saved) == null) web.loadUrl(START);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == REQ_POS && posCallback != null) {
+            boolean ok = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            posCallback.invoke(posOrigin, ok, false);
+            posCallback = null;
+        }
     }
 
     @Override
