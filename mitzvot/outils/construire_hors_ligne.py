@@ -5,12 +5,16 @@
   <sortie>/Louah-HaMitsvot.html    un seul fichier, textes et polices compris : s'ouvre sur n'importe
                                    quel ordinateur ou téléphone, sans connexion, et s'envoie par mail
 
-Usage : python3 mitzvot/outils/construire_hors_ligne.py [sortie]   (par défaut mitzvot/dist)"""
+Usage : python3 mitzvot/outils/construire_hors_ligne.py [sortie] [page] [nom]
+  sortie : dossier (par défaut mitzvot/dist) ; page : index.html par défaut (v2/index.html pour la deuxième version) ;
+  nom : nom du fichier unique (Louah-HaMitsvot.html par défaut)"""
 import base64, json, os, re, shutil, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'dist'))
-page = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+PAGE = os.path.join(ROOT, sys.argv[2]) if len(sys.argv) > 2 else os.path.join(ROOT, 'index.html')
+NAME = sys.argv[3] if len(sys.argv) > 3 else 'Louah-HaMitsvot.html'
+page = open(PAGE, encoding='utf-8').read()
 
 # Polices : on retire Google Fonts (réseau) au profit des fichiers embarqués
 start = page.index('<link rel="preconnect"')
@@ -48,6 +52,6 @@ body = page.replace('<!--POLICES-->', '<style>' + css_inline + '</style>')
 body = re.sub(r'url\("polices/([^"]+\.woff2)"\)', lambda m: inline_font(re.match(r'(.*)', m.group(1))), body)
 i = body.index('<script>\n/* ===================== Données')
 body = body[:i] + '<script>window.LOUAH_TEXTES=' + blob + ';</script>\n' + body[i:]
-single = os.path.join(OUT, 'Louah-HaMitsvot.html')
+single = os.path.join(OUT, NAME)
 open(single, 'w', encoding='utf-8').write(document('', body))
 print(f'www : {www}\nfichier unique : {single} ({os.path.getsize(single) / 1e6:.1f} Mo)')
