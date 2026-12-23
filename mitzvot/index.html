@@ -1,4 +1,5 @@
 <title>Louah HaMitsvot</title>
+<meta name="claude:search" content="Calendrier des 613 mitsvot et des mitsvot de nos Sages pour chaque jour, selon le lieu, la tradition et le profil. On coche ce qu’on a accompli, on consulte les horaires, la paracha et les fêtes, et on lit chaque mitsva dans le Choul‘han Aroukh, le Michné Torah et le Séfer Ha‘Hinoukh avec leur traduction française. Application mobile sobre, bleu tekhelet, hébreu et français.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2091,8 +2092,21 @@ if (typeof document !== "undefined") (function () {
   }
 
   /* ---- Mitsvot (répertoire) ---- */
+  // Année hébraïque du jour affiché (1er Tichri au 29 Elloul), à cheval sur deux années civiles.
+  const hebCache = new Map();
+  function hebYear() {
+    const hy = (dayAt(S.sel) || { h: hebDate(new Date(S.sel + 12 * 36e5)) }).h.y, k = hy + "|" + optKey(S.o);
+    let e = hebCache.get(k);
+    if (!e) {
+      const g = hy - 3761;
+      e = { hy, days: [...getYear(g).days, ...getYear(g + 1).days].filter(x => x.h.y === hy), repo: null };
+      hebCache.set(k, e);
+      if (hebCache.size > 6) hebCache.delete(hebCache.keys().next().value);
+    }
+    return e;
+  }
   function repoCounts() {
-    const Y = curYear();
+    const Y = hebYear();
     if (Y.repo) return Y.repo;
     const cnt = {};
     for (const x of Y.days) {
@@ -2109,7 +2123,7 @@ if (typeof document !== "undefined") (function () {
   const searchIndex = () => SEARCH || (SEARCH = new Map(Object.values(MZ).map(m => [m.id, norm(`${m.he} ${m.fr} ${m.src} ${m.num || ""} ${CAT_LABEL[m.cat]} ${SA_INDEX[m.id] || ""} ${(TX_META.sa[m.id] || []).map(shortRefSA).join(" ")}`)])));
   const ORDER = Object.values(MZ).sort((a, b) => "ALR".indexOf(a.t) - "ALR".indexOf(b.t) || (a.num || 0) - (b.num || 0));
   function renderTotals() {
-    const { days } = curYear();
+    const { days } = hebYear();
     let A = 0, L = 0, R = 0, special = 0;
     for (const x of days) { A += x.c.A; L += x.c.L; R += x.c.R; if (x.c.sA + x.c.sL) special++; }
     $("#totals").innerHTML = `<div class="stat"><span class="k">Jours avec des mitsvot propres</span><span class="v">${special} / ${days.length}</span></div>
@@ -2119,13 +2133,13 @@ if (typeof document !== "undefined") (function () {
   }
   let repoJob = 0;
   function renderRepo() {
-    const cnt = repoCounts(), idx = searchIndex(), q = norm(S.q.trim()), max = curYear().days.length;
+    const cnt = repoCounts(), idx = searchIndex(), q = norm(S.q.trim()), max = hebYear().days.length, hy = hebYear().hy;
     const rows = ORDER.filter(m => (S.filter === "all" || m.t === S.filter) && (S.cat === "all" || m.cat === S.cat) && (!q || idx.get(m.id).includes(q)));
     $("#repoCount").textContent = `${rows.length} ${rows.length > 1 ? "mitsvot" : "mitsva"}`;
     const item = m => {
       const n = cnt[m.id] || 0;
       const cat = m.cat === "X" ? "Non applicable aujourd’hui" : m.t === "R" ? "Datée" : CAT_LABEL[m.cat];
-      const sub = `${esc(cat)} · ${n} jour${n > 1 ? "s" : ""} en ${S.year}<span class="mbar" aria-hidden="true"><i style="width:${(100 * n / max).toFixed(1)}%"></i></span>`;
+      const sub = `${esc(cat)} · ${n} jour${n > 1 ? "s" : ""} en ${hy}<span class="mbar" aria-hidden="true"><i style="width:${(100 * n / max).toFixed(1)}%"></i></span>`;
       return row({ id: m.id }, { tag: true, sub, subHtml: true });
     };
     const body = $("#repoBody"), job = ++repoJob;
@@ -2175,8 +2189,9 @@ if (typeof document !== "undefined") (function () {
   /* ---- Vues et adresse (#jour, #calendrier, #mitsvot, #reglages, #mitsva-a10) ---- */
   const renderedFor = {};
   function renderViewData() {
-    const key = S.year + "|" + optKey(S.o);
+    const key = (S.view === "mitsvot" ? hebYear().hy : S.year) + "|" + optKey(S.o);
     document.querySelectorAll(".yy").forEach(e => e.textContent = S.year);
+    if (S.view === "mitsvot") document.querySelectorAll(".yy").forEach(e => e.textContent = `hébraïque ${hebYear().hy}`);
     if (S.view === "mitsvot" && renderedFor.repo !== key) { renderTotals(); renderRepo(); renderedFor.repo = key; }
   }
   function showView(v) {
